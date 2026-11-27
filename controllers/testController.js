@@ -1,133 +1,172 @@
+/**
+ * @fileoverview Study Method Assessment & Quiz History Controller (MongoDB).
+ * Evaluates quiz answers, persists results to MongoDB for authenticated users,
+ * updates user preferredMethod, and supports full CRUD on quiz history.
+ */
 
-const fs = require('fs');
-const path = require('path');
-
-const quizDataPath = path.join(__dirname, '../data/quizData.json');
-const resultsDataPath = path.join(__dirname, '../data/results.json');
+const jwt = require('jsonwebtoken');
+const QuizResult = require('../models/QuizResult');
+const User = require('../models/User');
 
 /**
- * Helper to read JSON files safely.
- * @param {string} filePath - Absolute path to the JSON file.
- * @returns {any} Parsed JSON content.
+ * Helper to extract user ID if an optional Bearer token is present.
  */
-const readJSON = (filePath) => JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-
-/**
- * @desc    Fetch shuffled study quiz questions and method definitions
- * @route   GET /api/test/questions
- * @access  Public
- */
-const getQuizQuestions = (req, res, next) => {
-  try {
-    const { questions, methods } = readJSON(quizDataPath);
-    
-    // Create a shuffled copy of the questions array (Fisher-Yates shuffle)
-    const shuffled = [...questions];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+const getOptionalUserId = (req) => {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    try {
+      const token = authHeader.split(' ')[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      return decoded.id;
+    } catch {
+      return null;
     }
-
-    res.status(200).json({
-      success: true,
-      questions: shuffled,
-      methods
-    });
-  } catch (error) {
-    next(error);
   }
+  return null;
 };
 
 /**
- * @desc    Evaluate submitted quiz answers, compute scores, and save result
+ * @desc    Evaluate quiz answers and save result to MongoDB if logged in
  * @route   POST /api/test/submit
- * @access  Public
+ * @access  Public / Optional Auth
  */
-const submitQuizAnswers = (req, res, next) => {
+const submitQuiz = async (req, res, next) => {
   try {
-    const { answers, orderedQuestionIds, userEmail } = req.body;
+    const { answers, personalNote } = req.body;
 
-    // Input validation
-    if (!Array.isArray(answers) || !Array.isArray(orderedQuestionIds) || answers.length !== 15) {
-      const err = new Error('Invalid submission: Exactly 15 answers and question IDs are required.');
+    if (!answers || !Array.isArray(answers) || answers.length === 0) {
+      const err = new Error('Quiz answers array is required.');
       err.statusCode = 400;
       return next(err);
     }
 
-    const { questions, methods } = readJSON(quizDataPath);
-    const questionMap = new Map(questions.map(q => [q.id, q]));
+    const scores = {
+      activeRecall: 0,
+      spacedRepetition: 0,
+      conceptMapping: 0,
+      pomodoro: 0
+    };
 
-    const scores = { activeRecall: 0, spacedRepetition: 0, conceptMapping: 0, pomodoro: 0 };
-    let maximumScore = 0;
-
-    // Calculate scores based on question type
-    orderedQuestionIds.forEach((qId, index) => {
-      const question = questionMap.get(qId);
-      const response = answers[index];
-
-      if (!question || !response) {
-        const err = new Error(`Missing or invalid answer for question index ${index}.`);
-        err.statusCode = 400;
-        throw err;
-      }
-
-      maximumScore += (question.type === 'choice' ? 1 : 4);
-
-      if (question.type === 'choice') {
-        if (!scores.hasOwnProperty(response.choice)) {
-          const err = new Error(`Invalid choice value at question ${index + 1}.`);
-          err.statusCode = 400;
-          throw err;
-        }
-        scores[response.choice] += 1;
-      } else if (question.type === 'order') {
-        if (!Array.isArray(response.order)) {
-          const err = new Error(`Invalid order array at question ${index + 1}.`);
-          err.statusCode = 400;
-          throw err;
-        }
-        response.order.forEach((method, rank) => {
-          if (scores.hasOwnProperty(method)) {
-            scores[method] += response.order.length - rank;
-          }
-        });
-      } else if (question.type === 'scale') {
-        const val = Number(response.agreement);
-        if (isNaN(val) || val < 0 || val > 100) {
-          const err = new Error(`Scale agreement must be between 0 and 100 at question ${index + 1}.`);
-          err.statusCode = 400;
-          throw err;
-        }
-        scores[question.method] += val / 25;
+    answers.forEach((method) => {
+      if (Object.prototype.hasOwnProperty.call(scores, method)) {
+        scores[method] += 1;
       }
     });
 
-    // Determine winning study methodology
-    const winnerKey = Object.keys(scores).sort((a, b) => scores[b] - scores[a])[0];
-    const matchPercentage = Math.round((scores[winnerKey] / maximumScore) * 100);
+    const winner = Object.keys(scores).reduce((a, b) =>
+      scores[a] >= scores[b] ? a : b
+    );
 
-    const resultRecord = {
-      id: Date.now().toString(),
-      userEmail: userEmail || 'anonymous',
-      createdAt: new Date().toISOString(),
-      winner: winnerKey,
-      methodDetails: methods[winnerKey],
-      matchPercentage,
-      scores
-    };
+    const totalAnswered = Object.values(scores).reduce((acc, val) => acc + val, 0);
+    const matchPercentage =
+      totalAnswered > 0 ? Math.round((scores[winner] / totalAnswered) * 100) : 0;
 
-    // Persist attempt to local JSON database
-    const existingResults = readJSON(resultsDataPath);
-    existingResults.push(resultRecord);
-    fs.writeFileSync(resultsDataPath, JSON.stringify(existingResults, null, 2));
+    const userId = getOptionalUserId(req);
+    let savedRecord = null;
+
+    if (userId) {
+      savedRecord = await QuizResult.create({
+        user: userId,
+        winner,
+        matchPercentage,
+        scores,
+        personalNote: personalNote || ''
+      });
+
+      await User.findByIdAndUpdate(userId, { preferredMethod: winner });
+    }
 
     res.status(201).json({
       success: true,
-      result: resultRecord
+      savedToAccount: Boolean(savedRecord),
+      result: {
+        id: savedRecord ? savedRecord._id : null,
+        winner,
+        matchPercentage,
+        scores,
+        personalNote: savedRecord ? savedRecord.personalNote : '',
+        createdAt: savedRecord ? savedRecord.createdAt : new Date()
+      }
     });
   } catch (error) {
     next(error);
   }
 };
 
-module.exports = { getQuizQuestions, submitQuizAnswers };
+/**
+ * @desc    Get all saved quiz results for the authenticated user
+ * @route   GET /api/test/history
+ * @access  Private
+ */
+const getQuizHistory = async (req, res, next) => {
+  try {
+    const history = await QuizResult.find({ user: req.user.id }).sort({ createdAt: -1 });
+    res.status(200).json({
+      success: true,
+      count: history.length,
+      data: history
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Update personal reflection note on a saved quiz result
+ * @route   PUT /api/test/history/:id
+ * @access  Private
+ */
+const updateQuizNote = async (req, res, next) => {
+  try {
+    const record = await QuizResult.findOne({ _id: req.params.id, user: req.user.id });
+
+    if (!record) {
+      const err = new Error('Quiz result not found.');
+      err.statusCode = 404;
+      return next(err);
+    }
+
+    if (req.body.personalNote !== undefined) {
+      record.personalNote = req.body.personalNote.trim();
+    }
+
+    const updated = await record.save();
+    res.status(200).json({ success: true, data: updated });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Delete a specific quiz result from history
+ * @route   DELETE /api/test/history/:id
+ * @access  Private
+ */
+const deleteQuizResult = async (req, res, next) => {
+  try {
+    const deleted = await QuizResult.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user.id
+    });
+
+    if (!deleted) {
+      const err = new Error('Quiz result not found.');
+      err.statusCode = 404;
+      return next(err);
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Quiz result deleted from history.'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  submitQuiz,
+  getQuizHistory,
+  updateQuizNote,
+  deleteQuizResult
+};

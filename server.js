@@ -1,7 +1,7 @@
 /**
  * @fileoverview Main Express Server Entry Point for StudyMatch.
- * Configures middlewares, mounts modular API routes, serves static frontend assets,
- * and registers centralized error handling.
+ * Connects to MongoDB Atlas, configures middlewares, mounts modular API routes,
+ * serves static frontend assets, and registers centralized error handling.
  */
 
 const express = require('express');
@@ -9,10 +9,15 @@ const cors = require('cors');
 const path = require('path');
 require('dotenv').config();
 
+const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const testRoutes = require('./routes/testRoutes');
 const youtubeRoutes = require('./routes/youtubeRoutes');
+const resourceRoutes = require('./routes/resourceRoutes');
 const errorHandler = require('./middlewares/errorHandler');
+
+// Connect to MongoDB Atlas
+connectDB();
 
 const app = express();
 
@@ -28,6 +33,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/api/auth', authRoutes);
 app.use('/api/test', testRoutes);
 app.use('/api/youtube', youtubeRoutes);
+app.use('/api/resources', resourceRoutes);
 
 // Catch-all route for undefined API endpoints
 app.use('/api', (req, res, next) => {
