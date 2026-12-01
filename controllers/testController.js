@@ -7,6 +7,7 @@
 const jwt = require('jsonwebtoken');
 const QuizResult = require('../models/QuizResult');
 const User = require('../models/User');
+const quizData = require('../data/quizData.json');
 
 /**
  * Helper to extract user ID if an optional Bearer token is present.
@@ -164,7 +165,21 @@ const deleteQuizResult = async (req, res, next) => {
   }
 };
 
+/**
+ * @desc    Get quiz questions and study method details
+ * @route   GET /api/test/questions
+ * @access  Public
+ */
+const getQuestions = (req, res) => {
+  res.status(200).json({
+    success: true,
+    questions: quizData.questions,
+    methods: quizData.methods
+  });
+};
+
 module.exports = {
+  getQuestions,
   submitQuiz,
   getQuizHistory,
   updateQuizNote,

@@ -5,6 +5,7 @@
 const express = require('express');
 const router = express.Router();
 const {
+  getQuestions,
   submitQuiz,
   getQuizHistory,
   updateQuizNote,
@@ -12,6 +13,7 @@ const {
 } = require('../controllers/testController');
 const { protect } = require('../middlewares/authMiddleware');
 
+router.get('/questions', getQuestions);
 router.post('/submit', submitQuiz);
 router.get('/history', protect, getQuizHistory);
 router.put('/history/:id', protect, updateQuizNote);
