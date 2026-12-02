@@ -40,8 +40,8 @@ export default function HomePage() {
       <header
         className="hero-section text-white py-5 d-flex align-items-center position-relative"
         style={{
-          background: "linear-gradient(rgba(19, 27, 62, 0.85), rgba(47, 111, 179, 0.85)), url('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=1600&auto=format&fit=crop') center/cover no-repeat",
-          minHeight: '550px',
+          background: "linear-gradient(180deg, transparent 80%, #131b3e 100%), linear-gradient(135deg, rgba(19, 27, 62, 0.88) 0%, rgba(47, 111, 179, 0.70) 100%), url('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=1600&auto=format&fit=crop') center/cover no-repeat",
+          minHeight: 'calc(100vh - 80px)',
         }}
       >
         <div className="container py-5 my-3 position-relative z-1">
@@ -67,7 +67,7 @@ export default function HomePage() {
       <section className="container my-5 py-4">
         <div className="text-center mb-5">
           <h2 className="display-5 fw-bold text-white mb-3">Our Learning Hub</h2>
-          <p className="fs-5 text-muted">Explore popular evidence-based study techniques recommended by StudyMatch.</p>
+          <p className="fs-5 section-subtitle">Explore popular evidence-based study techniques recommended by StudyMatch.</p>
           <Link className="btn btn-primary rounded-pill px-4 py-2 mt-2 fw-semibold" to="/test">
             Discover Your Method
           </Link>

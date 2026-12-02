@@ -71,8 +71,8 @@ export default function ProfilesPage() {
           <span className="text-primary fw-bold text-uppercase small d-block mb-1">
             <i className="bi bi-lightbulb-fill me-1" aria-hidden="true" /> Quick Guide
           </span>
-          <h2 className="fw-bold text-white mb-2">Discover the different learning profiles!</h2>
-          <p className="text-white fs-5 mb-0 profile-intro">
+          <h2 className="fw-bold text-white mb-2 fs-3">Discover the different learning profiles!</h2>
+          <p className="text-white fs-6 mb-0 profile-intro">
             Understand the different methodologies of processing information. This section breaks down specific academic strengths, targeted study habits,
             and risk factors associated with each learning style, reminding you that these profiles are flexible tools meant to expand your academic toolkit, not define your limits.
           </p>

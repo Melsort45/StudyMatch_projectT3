@@ -15,14 +15,16 @@ body {
   font-family: 'Poppins', sans-serif !important;
 }
 
-body.bg-light {
+body {
   background-color: var(--color-dark-navy) !important;
 }
 
 .page-header {
   padding: 3rem 1rem;
-  background-color: var(--color-ocean-blue) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(180deg, transparent 65%, var(--color-dark-navy) 100%),
+    linear-gradient(135deg, var(--color-dark-navy) 0%, var(--color-ocean-blue) 100%) !important;
+  border-bottom: none;
 }
 
 .bottom-padding {
@@ -156,20 +158,21 @@ body.bg-light .card p.text-muted {
 }
 
 /* Footer */
+/* Footer */
 footer {
-  background-color: var(--color-dark-navy) !important;
-  border-top-color: rgba(255, 255, 255, 0.15) !important;
-  color: var(--color-soft-blue) !important;
+  background-color: #ffffff !important;
+  border-top-color: rgba(19, 27, 62, 0.1) !important;
+  color: var(--color-dark-navy) !important;
 }
 
 footer .text-muted,
 footer p,
 footer small {
-  color: var(--color-soft-blue) !important;
+  color: #5a6478 !important;
 }
 
 footer strong {
-  color: #ffffff !important;
+  color: var(--color-ocean-blue) !important;
 }
 
 body.bg-light > main > .text-center > h2.text-dark,
