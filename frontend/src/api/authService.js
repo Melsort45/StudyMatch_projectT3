@@ -30,22 +30,3 @@ export const login = async (email, password) => {
 export const logout = () => {
   clearSession();
 };
-
-// GET /api/auth/profile  (privada)
-export const getProfile = async () => {
-  const { data } = await api.get('/auth/profile');
-  return data.user;
-};
-
-// PUT /api/auth/profile  (privada)
-export const updateProfile = async (changes) => {
-  const { data } = await api.put('/auth/profile', changes);
-  return data.user;
-};
-
-// DELETE /api/auth/profile  (privada)
-export const deleteAccount = async () => {
-  const { data } = await api.delete('/auth/profile');
-  clearSession();
-  return data;
-};
