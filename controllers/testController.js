@@ -48,9 +48,34 @@ const submitQuiz = async (req, res, next) => {
       pomodoro: 0
     };
 
-    answers.forEach((method) => {
-      if (Object.prototype.hasOwnProperty.call(scores, method)) {
-        scores[method] += 1;
+    const methodKeys = Object.keys(scores);
+    answers.forEach((answer) => {
+      if (typeof answer === 'string' && Object.prototype.hasOwnProperty.call(scores, answer)) {
+        scores[answer] += 1;
+        return;
+      }
+
+      if (!answer || typeof answer !== 'object') return;
+
+      if (typeof answer.choice === 'string' && Object.prototype.hasOwnProperty.call(scores, answer.choice)) {
+        scores[answer.choice] += 1;
+      }
+
+      if (Array.isArray(answer.order)) {
+        const order = [...new Set(answer.order.filter((method) => methodKeys.includes(method)))];
+        const totalWeight = order.length * (order.length + 1) / 2;
+        order.forEach((method, index) => {
+          scores[method] += (order.length - index) / totalWeight;
+        });
+      }
+
+      if (
+        typeof answer.method === 'string' &&
+        Object.prototype.hasOwnProperty.call(scores, answer.method) &&
+        Number.isFinite(answer.agreement)
+      ) {
+        const agreement = Math.max(0, Math.min(100, answer.agreement));
+        scores[answer.method] += agreement / 100;
       }
     });
 
@@ -58,9 +83,15 @@ const submitQuiz = async (req, res, next) => {
       scores[a] >= scores[b] ? a : b
     );
 
-    const totalAnswered = Object.values(scores).reduce((acc, val) => acc + val, 0);
+    const totalScore = Object.values(scores).reduce((acc, val) => acc + val, 0);
+    if (totalScore === 0) {
+      const err = new Error('No valid quiz answers were provided.');
+      err.statusCode = 400;
+      return next(err);
+    }
+
     const matchPercentage =
-      totalAnswered > 0 ? Math.round((scores[winner] / totalAnswered) * 100) : 0;
+      Math.round((scores[winner] / totalScore) * 100);
 
     const userId = getOptionalUserId(req);
     let savedRecord = null;

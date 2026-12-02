@@ -26,8 +26,9 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
-// Serve static frontend files
-app.use(express.static(path.join(__dirname, 'public')));
+// Serve the production React application.
+const clientBuildPath = path.join(__dirname, 'client', 'dist');
+app.use(express.static(clientBuildPath));
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -44,7 +45,7 @@ app.use('/api', (req, res, next) => {
 
 // Fallback route for frontend navigation
 app.get(/.*/, (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(clientBuildPath, 'index.html'));
 });
 
 // Centralized Error Handling Middleware

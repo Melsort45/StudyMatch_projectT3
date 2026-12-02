@@ -1,9 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.PROD     //estamos en producción?
-    ? 'https://studymatch-9au2.onrender.com/api'
-    : 'http://localhost:3000/api',
+  baseURL: '/api',
 });
 
 api.interceptors.request.use((config) => {
@@ -13,5 +11,22 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const responseData = error.response?.data;
+    const proxyUnavailable = error.response?.status === 502
+      && (typeof responseData === 'string' || !responseData);
+
+    if (proxyUnavailable || error.code === 'ERR_NETWORK') {
+      return Promise.reject(new Error(
+        'StudyMatch API is unavailable. Start the backend with `npm run dev` and check your .env configuration.',
+      ));
+    }
+
+    return Promise.reject(error);
+  },
+);
 
 export default api;

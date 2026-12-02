@@ -1,33 +1,28 @@
-// CODIGOO DE PRUEBAAA!!!
-
-import { getQuestions } from './api/testService';
-import { useState } from 'react';
-import { signup, login, getProfile, logout } from './api/authService';
-import { searchVideos } from './api/youtubeService';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import SiteLayout from './components/SiteLayout';
+import AuthPage from './pages/AuthPage';
+import HomePage from './pages/HomePage';
+import ProfilesPage from './pages/ProfilesPage';
+import ResourcesPage from './pages/ResourcesPage';
+import TestPage from './pages/TestPage';
 
 export default function App() {
-  const [result, setResult] = useState('Presiona un botón');
-
-  // Ejecuta una función y muestra el resultado (o el error) en pantalla
-  const run = async (fn) => {
-    try {
-      const res = await fn();
-      setResult(JSON.stringify(res, null, 2));
-    } catch (err) {
-      setResult(`❌ Error ${err.response?.status}: ${err.response?.data?.message || err.message}`);
-    }
-  };
-
   return (
-    <div style={{ padding: 20 }}>
-      <h1>Pruebas de conexión</h1>
-      <button onClick={() => run(() => searchVideos('pomodoro'))}>A. Buscar videos</button>
-      <button onClick={() => run(() => signup('Prueba', 'prueba@test.com', '123456'))}>Crear usuario</button>
-      <button onClick={() => run(() => login('prueba@test.com', '123456'))}>B. Login</button>
-      <button onClick={() => run(getProfile)}>C. Ver perfil</button>
-      <button onClick={() => run(async () => { logout(); return 'Token borrado'; })}>D. Logout</button>
-      <button onClick={() => run(getQuestions)}>E. Preguntas del test</button>
-      <pre style={{ textAlign: 'left', background: '#eee', padding: 10 }}>{result}</pre>
-    </div>
+    <Routes>
+      <Route element={<SiteLayout />}>
+        <Route index element={<HomePage />} />
+        <Route path="test" element={<TestPage />} />
+        <Route path="profiles" element={<ProfilesPage />} />
+        <Route path="resources" element={<ResourcesPage />} />
+        <Route path="login" element={<AuthPage mode="login" />} />
+        <Route path="signup" element={<AuthPage mode="signup" />} />
+        <Route path="login.html" element={<Navigate to="/login" replace />} />
+        <Route path="signup.html" element={<Navigate to="/signup" replace />} />
+        <Route path="test.html" element={<Navigate to="/test" replace />} />
+        <Route path="profiles.html" element={<Navigate to="/profiles" replace />} />
+        <Route path="resources.html" element={<Navigate to="/resources" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 }
