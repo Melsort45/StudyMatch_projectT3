@@ -7,7 +7,7 @@ Install the backend and frontend dependencies, then create `.env` in the reposit
 
 ```powershell
 npm.cmd install
-npm.cmd --prefix client install
+npm.cmd --prefix frontend install
 Copy-Item .env.example .env
 ```
 
@@ -20,7 +20,7 @@ npm.cmd run dev
 npm.cmd run dev:client
 ```
 
-Open `http://localhost:5173` in the browser (for example, `http://localhost:5173/signup`). Do not open the former `public/*.html` files with a `file://` URL. The client proxies `/api` requests to the Express server at `http://localhost:3000`.
+Open `http://localhost:5173` in the browser (for example, `http://localhost:5173/signup`). Do not open the former `public/*.html` files with a `file://` URL. The frontend proxies `/api` requests to the Express server at `http://localhost:3000`.
 
 To build and serve the React single-page application with Express:
 

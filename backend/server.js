@@ -7,7 +7,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
@@ -27,8 +27,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
 // Serve the production React application.
-const clientBuildPath = path.join(__dirname, 'client', 'dist');
-app.use(express.static(clientBuildPath));
+const frontendBuildPath = path.join(__dirname, '..', 'frontend', 'dist');
+app.use(express.static(frontendBuildPath));
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -45,7 +45,7 @@ app.use('/api', (req, res, next) => {
 
 // Fallback route for frontend navigation
 app.get(/.*/, (req, res) => {
-  res.sendFile(path.join(clientBuildPath, 'index.html'));
+  res.sendFile(path.join(frontendBuildPath, 'index.html'));
 });
 
 // Centralized Error Handling Middleware
