@@ -7,6 +7,7 @@ const mongoose = require('mongoose');
 
 /**
  * Connects the Express application to MongoDB Atlas using MONGO_URI.
+ * This connection is shared by every model imported by the controllers.
  * Exits the process with failure code if the connection fails.
  */
 const connectDB = async () => {

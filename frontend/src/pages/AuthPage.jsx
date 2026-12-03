@@ -18,6 +18,7 @@ export default function AuthPage({ mode }) {
 
     try {
       if (isSignup) {
+        // authService posts to /api/auth/signup and saves the returned JWT in localStorage.
         const user = await signup(
           formData.get('fullName').trim(),
           formData.get('email').trim(),
@@ -25,6 +26,7 @@ export default function AuthPage({ mode }) {
         );
         navigate('/', { state: { notice: `Account created. You are signed in as ${user.fullName}.` } });
       } else {
+        // authService posts to /api/auth/login and updates the shared navbar session.
         const user = await login(formData.get('email').trim(), formData.get('password'));
         navigate('/', { state: { notice: `Welcome back, ${user.fullName}!` } });
       }

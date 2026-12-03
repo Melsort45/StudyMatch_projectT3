@@ -12,6 +12,7 @@ const jwt = require('jsonwebtoken');
 const protect = (req, res, next) => {
   const authHeader = req.headers.authorization;
 
+  // Private routes expect the same Bearer token created by authController.
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     const err = new Error('Not authorized. No authentication token provided.');
     err.statusCode = 401;
@@ -21,6 +22,7 @@ const protect = (req, res, next) => {
   try {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // Controllers use this ID to scope database records to the authenticated user.
     req.user = { id: decoded.id };
     next();
   } catch (error) {

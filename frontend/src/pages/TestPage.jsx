@@ -12,6 +12,7 @@ async function fetchQuizData() {
 
 function createAnswers(questions) {
   return questions.map((question) => {
+    // Initial values mirror the response shapes expected by testController.submitQuiz.
     if (question.type === 'choice') return { choice: null };
     if (question.type === 'order') return { order: question.answers.map(([method]) => method) };
     return { method: question.method, agreement: 50 };
@@ -46,6 +47,7 @@ export default function TestPage() {
 
   useEffect(() => {
     let active = true;
+    // Ignore late responses if the component unmounted while the API request was running.
     fetchQuizData()
       .then((data) => {
         if (active) {
@@ -70,6 +72,7 @@ export default function TestPage() {
   const progress = quiz ? Math.round(((questionIndex + 1) / quiz.questions.length) * 100) : 0;
 
   function updateAnswer(updatedAnswer) {
+    // Replace only the answer at the active question, preserving earlier quiz choices.
     setAnswers((current) => current.map((answer, index) => (
       index === questionIndex ? { ...answer, ...updatedAnswer } : answer
     )));
@@ -78,6 +81,7 @@ export default function TestPage() {
 
   function moveOption(fromIndex, toIndex) {
     if (!response || fromIndex === toIndex) return;
+    // The ranking is shared with the backend, which converts this order into weighted scores.
     const order = [...response.order];
     const [item] = order.splice(fromIndex, 1);
     order.splice(toIndex, 0, item);
@@ -99,6 +103,7 @@ export default function TestPage() {
     setSubmitting(true);
     setError('');
     try {
+      // testService sends this array to /api/test/submit; a valid token saves the returned result.
       const submittedResult = await submitQuiz(answers);
       setResult(submittedResult);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -110,6 +115,7 @@ export default function TestPage() {
   }
 
   function retakeQuiz() {
+    // Reset both answer state and question position; the saved API result is intentionally cleared.
     setAnswers(createAnswers(quiz.questions));
     setQuestionIndex(0);
     setResult(null);

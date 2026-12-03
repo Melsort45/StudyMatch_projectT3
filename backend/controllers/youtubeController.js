@@ -5,6 +5,7 @@
  */
 const searchVideos = async (req, res, next) => {
   try {
+    // The search term comes from the React resource page; fallback text is used for empty queries.
     const query = (req.query.q || 'study tips').trim();
     const apiKey = process.env.YOUTUBE_API_KEY;
 
@@ -15,6 +16,7 @@ const searchVideos = async (req, res, next) => {
     }
 
     const response = await fetch(
+      // The key is read only on the server, while encodeURIComponent makes arbitrary searches URL-safe.
       `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=6&q=${encodeURIComponent(query)}&type=video&key=${apiKey}`
     );
     const data = await response.json();

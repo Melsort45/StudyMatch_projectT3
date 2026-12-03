@@ -32,6 +32,7 @@ export default function HomePage() {
 
   return (
     <main>
+      {/* Notice is passed by navigation after signup or login. */}
       {state?.notice && (
         <div className="container pt-3">
           <div className="alert alert-success mb-0" role="status">{state.notice}</div>

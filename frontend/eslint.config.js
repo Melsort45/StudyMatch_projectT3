@@ -5,6 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
+  // Keep generated build output out of linting while validating the source tree.
   globalIgnores(['dist']),
   {
     files: ['**/*.{js,jsx}'],

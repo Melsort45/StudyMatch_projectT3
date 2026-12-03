@@ -9,6 +9,7 @@ const User = require('../models/User');
 const QuizResult = require('../models/QuizResult');
 const SavedResource = require('../models/SavedResource');
 
+// This same token format is verified by authMiddleware for protected API routes.
 const generateToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
@@ -41,6 +42,7 @@ const signup = async (req, res, next) => {
     }
 
     const salt = await bcrypt.genSalt(10);
+    // Store only a salted hash; the plaintext password is never written to MongoDB.
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const user = await User.create({
@@ -137,6 +139,7 @@ const updateProfile = async (req, res, next) => {
     if (req.body.fullName) user.fullName = req.body.fullName.trim();
     if (req.body.preferredMethod) user.preferredMethod = req.body.preferredMethod;
     if (req.body.password) {
+      // Rehash password updates instead of storing the submitted plaintext value.
       if (req.body.password.length < 6) {
         const err = new Error('New password must be at least 6 characters.');
         err.statusCode = 400;
@@ -169,6 +172,7 @@ const updateProfile = async (req, res, next) => {
  */
 const deleteAccount = async (req, res, next) => {
   try {
+    // Cascading cleanup prevents quiz and resource records from surviving account deletion.
     await QuizResult.deleteMany({ user: req.user.id });
     await SavedResource.deleteMany({ user: req.user.id });
     await User.findByIdAndDelete(req.user.id);

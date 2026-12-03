@@ -11,6 +11,7 @@
 const errorHandler = (err, req, res, next) => {
   console.error(`[API Error] ${req.method} ${req.originalUrl}:`, err.message);
 
+  // Controllers set statusCode when appropriate; unexpected failures fall back to 500.
   const statusCode = err.statusCode || 500;
   res.status(statusCode).json({
     success: false,

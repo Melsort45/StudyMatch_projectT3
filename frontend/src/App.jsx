@@ -9,6 +9,7 @@ import TestPage from './pages/TestPage';
 export default function App() {
   return (
     <Routes>
+      {/* SiteLayout keeps the navbar, page outlet, and footer consistent across routes. */}
       <Route element={<SiteLayout />}>
         <Route index element={<HomePage />} />
         <Route path="test" element={<TestPage />} />

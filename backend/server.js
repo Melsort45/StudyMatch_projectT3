@@ -7,6 +7,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+// Load secrets and service configuration from the repository-level .env file.
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const connectDB = require('./config/db');
@@ -26,7 +27,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
-// Serve the production React application.
+// This directory is created by `npm run build` and serves the production SPA.
 const frontendBuildPath = path.join(__dirname, '..', 'frontend', 'dist');
 app.use(express.static(frontendBuildPath));
 
@@ -36,14 +37,14 @@ app.use('/api/test', testRoutes);
 app.use('/api/youtube', youtubeRoutes);
 app.use('/api/resources', resourceRoutes);
 
-// Catch-all route for undefined API endpoints
+// Central API 404: reaching this middleware means no mounted API route handled the request.
 app.use('/api', (req, res, next) => {
   const err = new Error(`API endpoint not found: ${req.originalUrl}`);
   err.statusCode = 404;
   next(err);
 });
 
-// Fallback route for frontend navigation
+// React Router fallback: return index.html so browser routes work after a page refresh.
 app.get(/.*/, (req, res) => {
   res.sendFile(path.join(frontendBuildPath, 'index.html'));
 });

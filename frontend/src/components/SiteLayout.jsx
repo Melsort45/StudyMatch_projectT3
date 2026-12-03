@@ -25,6 +25,7 @@ function Navbar({ compact }) {
         userName: localStorage.getItem('userName') || '',
       });
     };
+    // Both events keep the UI in sync after login/logout or cross-tab storage changes.
     window.addEventListener('studymatch:auth-change', updateSession);
     window.addEventListener('storage', updateSession);
     return () => {

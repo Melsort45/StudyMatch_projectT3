@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/SiteLayout';
 
+// Static profile catalog rendered by ProfilesPage; no API request is required.
 const profiles = [
   {
     title: 'The Active Learner',

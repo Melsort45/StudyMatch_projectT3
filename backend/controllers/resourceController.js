@@ -36,6 +36,7 @@ const createResource = async (req, res, next) => {
     }
 
     const resource = await SavedResource.create({
+      // Owner scoping is assigned server-side from the verified JWT instead of request data.
       user: req.user.id,
       videoId,
       title,
@@ -65,6 +66,7 @@ const updateResource = async (req, res, next) => {
     }
 
     if (req.body.studyNotes !== undefined) resource.studyNotes = req.body.studyNotes;
+    // Boolean conversion prevents values such as strings from changing MongoDB field semantics.
     if (req.body.isCompleted !== undefined) resource.isCompleted = Boolean(req.body.isCompleted);
 
     const updated = await resource.save();

@@ -11,6 +11,7 @@ const savedResourceSchema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
+      // References the owner so resource queries can be isolated by account.
       required: true
     },
     videoId: {

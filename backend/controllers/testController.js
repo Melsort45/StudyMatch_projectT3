@@ -11,6 +11,7 @@ const quizData = require('../data/quizData.json');
 
 /**
  * Helper to extract user ID if an optional Bearer token is present.
+ * This lets guests take the quiz while signed-in users also receive saved history.
  */
 const getOptionalUserId = (req) => {
   const authHeader = req.headers.authorization;
@@ -50,6 +51,7 @@ const submitQuiz = async (req, res, next) => {
 
     const methodKeys = Object.keys(scores);
     answers.forEach((answer) => {
+      // Strings and { choice } objects represent one direct vote for a study method.
       if (typeof answer === 'string' && Object.prototype.hasOwnProperty.call(scores, answer)) {
         scores[answer] += 1;
         return;
@@ -62,6 +64,7 @@ const submitQuiz = async (req, res, next) => {
       }
 
       if (Array.isArray(answer.order)) {
+        // Rank answers receive weighted points: higher positions contribute more than lower positions.
         const order = [...new Set(answer.order.filter((method) => methodKeys.includes(method)))];
         const totalWeight = order.length * (order.length + 1) / 2;
         order.forEach((method, index) => {
@@ -74,6 +77,7 @@ const submitQuiz = async (req, res, next) => {
         Object.prototype.hasOwnProperty.call(scores, answer.method) &&
         Number.isFinite(answer.agreement)
       ) {
+        // Scale answers contribute a fraction of one point between 0 and 1.
         const agreement = Math.max(0, Math.min(100, answer.agreement));
         scores[answer.method] += agreement / 100;
       }
@@ -83,6 +87,7 @@ const submitQuiz = async (req, res, next) => {
       scores[a] >= scores[b] ? a : b
     );
 
+    // The winner percentage is relative to all valid points collected across the quiz.
     const totalScore = Object.values(scores).reduce((acc, val) => acc + val, 0);
     if (totalScore === 0) {
       const err = new Error('No valid quiz answers were provided.');
@@ -97,6 +102,7 @@ const submitQuiz = async (req, res, next) => {
     let savedRecord = null;
 
     if (userId) {
+      // Persist only when JWT authentication was valid; guests receive the same result without storage.
       savedRecord = await QuizResult.create({
         user: userId,
         winner,

@@ -11,6 +11,7 @@ const quizResultSchema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
+      // Links the result to the account that submitted the quiz.
       required: true
     },
     winner: {

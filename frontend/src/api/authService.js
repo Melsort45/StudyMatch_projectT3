@@ -3,6 +3,7 @@ import api from './axios';
 const saveSession = (data) => {
   localStorage.setItem('token', data.token);
   localStorage.setItem('userName', data.user.fullName);
+  // SiteLayout listens for this event and rerenders the navbar immediately.
   window.dispatchEvent(new Event('studymatch:auth-change'));
 };
 

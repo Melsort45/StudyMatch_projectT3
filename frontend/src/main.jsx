@@ -5,6 +5,7 @@ import './styles/index.css'
 import './styles/study-match.css'
 import App from './App.jsx'
 
+// BrowserRouter supplies URL state while App owns the route-to-page mapping.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>

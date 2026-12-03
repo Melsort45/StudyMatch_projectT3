@@ -13,7 +13,7 @@ const {
 } = require('../controllers/resourceController');
 const { protect } = require('../middlewares/authMiddleware');
 
-// Todas las rutas de recursos requieren autenticación JWT
+// Apply JWT protection once so every resource CRUD operation receives req.user.id.
 router.use(protect);
 
 router.route('/')

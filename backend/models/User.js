@@ -31,6 +31,7 @@ const userSchema = new mongoose.Schema(
       default: 'none'
     }
   },
+  // Adds createdAt and updatedAt, useful for account metadata and future sorting.
   { timestamps: true }
 );
 

@@ -54,6 +54,7 @@ const methodologies = [
 ];
 
 function getVideoId(video) {
+  // YouTube search results use id.videoId; this fallback also supports direct video-shaped objects.
   return video.id?.videoId || video.id;
 }
 
@@ -70,6 +71,7 @@ function VideoCard({ video }) {
       <article className="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
         <div className="ratio ratio-16x9">
           <iframe
+            // privacy-enhanced YouTube player; videoId is URL-encoded for safe iframe routing.
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
@@ -111,6 +113,7 @@ export default function ResourcesPage() {
     setError('');
     setQuery(searchTerm);
     try {
+      // youtubeService forwards this term to the server, so YOUTUBE_API_KEY stays out of React.
       const results = await searchVideos(searchTerm.trim());
       setVideos(results || []);
     } catch (requestError) {

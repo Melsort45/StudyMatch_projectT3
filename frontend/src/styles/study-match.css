@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
+/* Global palette shared by Bootstrap overrides and custom StudyMatch components. */
 :root {
   --color-dark-navy: #131b3e;
   --color-ocean-blue: #2f6fb3;
@@ -188,6 +189,7 @@ body.bg-light > main > section > .container > .text-center > p.text-muted {
   font-weight: 400;
 }
 
+/* Shared progress and shell styles used by every step of the interactive quiz. */
 .progress-bar {
   width: 7%;
 }
